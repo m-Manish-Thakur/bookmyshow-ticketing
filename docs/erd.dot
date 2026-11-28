@@ -1,0 +1,28 @@
+digraph ERD {
+  rankdir=LR; graph [fontname="Helvetica", pad=0.4, nodesep=0.5, ranksep=1.0];
+  node [shape=plain, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, color="#555555", arrowhead=crow, arrowtail=tee, dir=both];
+
+  city [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d6e4f0"><b>city</b></td></tr><tr><td align="left">PK city_id<br align="left"/>name<br align="left"/>state<br align="left"/></td></tr></table>>];
+  theatre [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d6e4f0"><b>theatre</b></td></tr><tr><td align="left">PK theatre_id<br align="left"/>FK city_id<br align="left"/>name, address<br align="left"/></td></tr></table>>];
+  screen [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d6e4f0"><b>screen</b></td></tr><tr><td align="left">PK screen_id<br align="left"/>FK theatre_id<br align="left"/>name<br align="left"/></td></tr></table>>];
+  seat_category [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d6e4f0"><b>seat_category</b></td></tr><tr><td align="left">PK category_id<br align="left"/>name<br align="left"/></td></tr></table>>];
+  seat [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d6e4f0"><b>seat</b></td></tr><tr><td align="left">PK seat_id<br align="left"/>FK screen_id, category_id<br align="left"/>row_label, seat_number<br align="left"/></td></tr></table>>];
+  language [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d6e4f0"><b>language</b></td></tr><tr><td align="left">PK language_id<br align="left"/>name<br align="left"/></td></tr></table>>];
+  show_format [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d6e4f0"><b>show_format</b></td></tr><tr><td align="left">PK format_id<br align="left"/>name<br align="left"/></td></tr></table>>];
+  movie [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d6e4f0"><b>movie</b></td></tr><tr><td align="left">PK movie_id<br align="left"/>title, duration_minutes<br align="left"/>certificate, release_date<br align="left"/></td></tr></table>>];
+  movie_show [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#fde9c9"><b>movie_show</b></td></tr><tr><td align="left">PK show_id<br align="left"/>FK movie_id, screen_id<br align="left"/>FK language_id, format_id<br align="left"/>start_time, end_time, status<br align="left"/></td></tr></table>>];
+  show_price [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#fde9c9"><b>show_price</b></td></tr><tr><td align="left">PK,FK show_id<br align="left"/>PK,FK category_id<br align="left"/>price<br align="left"/></td></tr></table>>];
+  app_user [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d6e4f0"><b>app_user</b></td></tr><tr><td align="left">PK user_id<br align="left"/>email (UQ), name, phone<br align="left"/></td></tr></table>>];
+  booking [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#f6d5d5"><b>booking</b></td></tr><tr><td align="left">PK booking_id<br align="left"/>FK user_id, show_id<br align="left"/>status, total_amount<br align="left"/>hold_expires_at<br align="left"/>idempotency_key<br align="left"/></td></tr></table>>];
+  show_seat [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#f6d5d5"><b>show_seat</b></td></tr><tr><td align="left">PK,FK show_id<br align="left"/>PK,FK seat_id<br align="left"/>FK booking_id (null)<br align="left"/>status, hold_expires_at<br align="left"/>price_charged, version<br align="left"/></td></tr></table>>];
+  payment [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d9ecd0"><b>payment</b></td></tr><tr><td align="left">PK payment_id<br align="left"/>FK booking_id<br align="left"/>provider, provider_order_id (UQ)<br align="left"/>amount, currency, status<br align="left"/></td></tr></table>>];
+  webhook [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4"><tr><td bgcolor="#d9ecd0"><b>payment_webhook_event</b></td></tr><tr><td align="left">PK event_id<br align="left"/>provider + provider_event_id (UQ)<br align="left"/>event_type, payload, status<br align="left"/></td></tr></table>>];
+
+  city -> theatre; theatre -> screen; screen -> seat; seat_category -> seat;
+  movie -> movie_show; screen -> movie_show; language -> movie_show; show_format -> movie_show;
+  movie_show -> show_price; seat_category -> show_price;
+  app_user -> booking; movie_show -> booking;
+  movie_show -> show_seat; seat -> show_seat; booking -> show_seat;
+  booking -> payment;
+}
